@@ -1,0 +1,17 @@
+# Known limitations (honest list)
+
+1. **Knowledge was compared with the six official pages by reading** (see KNOWLEDGE-REVIEW.md), not by a program, and it is not a legal review. Registration UI details (button names, 3 to 30 character team name) are not on those pages and are flagged. Hindi/Gujarati texts are inherited and need native review; some entries exist only in English/Hinglish and fall back to English with a note. If the website policies change, `knowledge.json` must be updated by hand, and the frontend preview engine keeps its own older copy of the FAQ text (drift risk).
+2. **`/health` is a placeholder** and its exact preservation is unverified until you provide the real response (`tests/health.contract.json`).
+3. **Live tournament data is OFF and unconfirmed.** The mapping follows the fields you listed, but the real document shapes (type of `date`, meaning of legacy `entryFee`/`prizePool`, the name key) and whether Security Rules allow credential-free public reads were not checked (FIRESTORE-MAPPING.md). Until you review it, tournament questions get the "can't show live details" answer. The 60 s result cache is per isolate.
+4. **No real model was ever called.** Quality in Hindi/Hinglish/Gujarati, injection resistance, latency, exact Neuron cost per turn and the accepted request parameters are unmeasured. Capacity "~500/day" is arithmetic from list prices.
+5. **Free-tier abuse control is better but still weak** (ABUSE-PROTECTION.md). Rate limit counters live in one isolate's memory; Workers can start many isolates and recycle them, so counters are not shared and reset. Origin checks do not stop non-browser clients. A determined person can burn the daily 10,000 Neurons; then everyone gets FAQ-only answers until 00:00 UTC. Real mitigations (not implemented): Cloudflare Turnstile on the page, a Rate Limiting binding or WAF rule if available to you, a Durable Object/KV counter (check free-tier write limits first).
+6. **Output guard is structural, not semantic** (see SECURITY.md).
+7. **Redaction is heuristic** (see SECURITY.md).
+8. **Language detection is word-list based** (inherited from the frontend). Mixed or very short messages can be misclassified; Gujarati in Roman script is detected only for listed words.
+9. **Hindi/Gujarati/Hinglish fixed refusal texts and FAQ translations need review by a native reader.** Some FAQ answers exist only in English and are shown with a "this answer is in English" note.
+10. **Private player support does not exist yet.** It needs verified identity (for example Firebase ID-token verification server-side) plus a data path that respects your Security Rules; that is a separate, approved design.
+11. **Mobile and real-browser behavior were not tested** (no browser available here); only static markers and jsdom logic.
+12. **Stateless context:** the "previous topic" is recomputed from the last 12 turns; very long conversations lose earlier context by design.
+13. `engine.js` is a generated copy of frontend logic: keep it regenerated when the frontend FAQ changes, or the two will drift.
+14. **faq-first routing trades flexibility for safety/quota:** confident policy questions get the fixed knowledge text instead of a conversational rewording. Under `ai-first` routing the model could name an owner or paraphrase a policy wrongly in words only; output checks cannot see that.
+15. **Intent overrides are regex-based** and cover the phrasings in the tests; unusual Roman-Hindi phrasing may still fall to the model or the fallback.
