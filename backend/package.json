@@ -1,0 +1,13 @@
+{
+  "name": "es-trainers-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "description": "ES Trainers AI backend (Cloudflare Worker). Local package; not deployed.",
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

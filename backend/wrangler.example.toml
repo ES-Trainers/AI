@@ -1,0 +1,27 @@
+# EXAMPLE ONLY. Do NOT overwrite the existing es-trainers-backend configuration with this file.
+# Merge the [ai] binding and [vars] into your current config by hand (see CLOUDFLARE-DEPLOY.md).
+# Never put secrets in this file. SIGNING_SECRET is set with:  wrangler secret put SIGNING_SECRET
+name = "es-trainers-backend"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+[ai]
+binding = "AI"            # Workers AI. Free allocation: 10,000 Neurons/day. Do not enable billing.
+
+[vars]
+ALLOWED_ORIGINS = "https://estrainers.in,https://www.estrainers.in"
+AI_PROVIDER = "workers-ai"          # later: "openai" (also needs: wrangler secret put OPENAI_API_KEY)
+AI_MODEL = "@cf/google/gemma-4-26b-a4b-it"
+AI_ENABLED = "true"                 # kill switch: "false" = FAQ-only mode, zero AI usage
+AI_ROUTING = "faq-first"            # confident policy questions are answered from knowledge.json with NO model call (saves free Neurons); "ai-first" sends everything to the model
+LEGACY_FEE_IS_INR = "false"         # set "true" only after you confirm that numeric entryFee / prizePool are rupees (see MANUAL-STEPS.md)
+FIRESTORE_LIVE = "false"            # keep false until the owner approves live public reads (MANUAL-STEPS.md)
+FIRESTORE_PROJECT_ID = "bgmi-firebase"
+LOG_EVENTS = "true"                 # logs never contain message text
+
+# Optional, only if available on your plan (verify first):
+# [[unsafe.bindings]]
+# name = "RATE_LIMITER"
+# type = "ratelimit"
+# namespace_id = "1001"
+# simple = { limit = 20, period = 60 }
