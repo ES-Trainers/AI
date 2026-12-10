@@ -1,0 +1,6 @@
+{
+  "_readme": "Paste the REAL production /health response of es-trainers-backend here (status, content-type, exact body text). While 'status' is null the byte-for-byte test is skipped and reported as NOT VERIFIED.",
+  "status": null,
+  "contentType": null,
+  "body": null
+}
